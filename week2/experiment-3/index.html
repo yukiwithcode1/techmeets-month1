@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToDoリスト</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 16px;
+      background: #f2f4f7;
+      font-family: "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      color: #333;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .input-area input:focus {
+      border-color: #4a90e2;
+    }
+
+    .input-area .priority-select-label {
+      align-self: center;
+      font-size: 14px;
+      color: #666;
+      white-space: nowrap;
+    }
+
+    .input-area select {
+      padding: 10px 8px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #fff;
+      outline: none;
+    }
+
+    .input-area select:focus {
+      border-color: #4a90e2;
+    }
+
+    .input-area button {
+      padding: 10px 16px;
+      font-size: 16px;
+      color: #fff;
+      background: #4a90e2;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .input-area button:hover {
+      background: #357abd;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: #fafafa;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border-left: 6px solid transparent;
+    }
+
+    /* 優先度ごとの色分け（左側の太い線） */
+    li.priority-high {
+      border-left-color: #e74c3c;
+    }
+
+    li.priority-medium {
+      border-left-color: #f39c12;
+    }
+
+    li.priority-low {
+      border-left-color: #27ae60;
+    }
+
+    li .priority-label {
+      margin-right: 10px;
+      padding: 2px 8px;
+      font-size: 12px;
+      color: #fff;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    li.priority-high .priority-label {
+      background: #e74c3c;
+    }
+
+    li.priority-medium .priority-label {
+      background: #f39c12;
+    }
+
+    li.priority-low .priority-label {
+      background: #27ae60;
+    }
+
+    li .text {
+      flex: 1;
+      cursor: pointer;
+      word-break: break-all;
+    }
+
+    li.done .text {
+      text-decoration: line-through;
+      color: #aaa;
+    }
+
+    li .delete-btn {
+      margin-left: 12px;
+      padding: 6px 10px;
+      font-size: 14px;
+      color: #fff;
+      background: #e74c3c;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    li .delete-btn:hover {
+      background: #c0392b;
+    }
+
+    .filter-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .status-filters {
+      display: flex;
+      gap: 4px;
+    }
+
+    .status-filters button {
+      padding: 6px 12px;
+      font-size: 14px;
+      color: #4a90e2;
+      background: #fff;
+      border: 1px solid #4a90e2;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+
+    .status-filters button:hover {
+      background: #eef4fc;
+    }
+
+    .status-filters button.active {
+      color: #fff;
+      background: #4a90e2;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 140px;
+      padding: 6px 10px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: #4a90e2;
+    }
+
+    .counter {
+      margin: 0 0 12px;
+      text-align: right;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .empty {
+      text-align: center;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ToDoリスト</h1>
+
+    <div class="input-area">
+      <input type="text" id="taskInput" placeholder="タスクを入力">
+      <label for="prioritySelect" class="priority-select-label">優先度</label>
+      <select id="prioritySelect">
+        <option value="high">高</option>
+        <option value="medium" selected>中</option>
+        <option value="low">低</option>
+      </select>
+      <button id="addBtn">追加</button>
+    </div>
+
+    <div class="filter-area">
+      <div class="status-filters" id="statusFilters">
+        <button type="button" data-status="all" class="active">すべて</button>
+        <button type="button" data-status="active">未完了のみ</button>
+        <button type="button" data-status="done">完了済みのみ</button>
+      </div>
+      <input type="search" id="searchInput" class="search-box" placeholder="キーワードで検索" aria-label="タスク名をキーワードで検索">
+    </div>
+
+    <p id="counter" class="counter"></p>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    // タスクを配列で管理する
+    // 例: { text: "買い物", done: false, priority: "medium" }
+    const tasks = [];
+
+    // 優先度の値と表示名の対応
+    const PRIORITY_LABELS = {
+      high: "高",
+      medium: "中",
+      low: "低"
+    };
+
+    const taskInput = document.getElementById("taskInput");
+    const prioritySelect = document.getElementById("prioritySelect");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+    const counter = document.getElementById("counter");
+    const statusFilters = document.getElementById("statusFilters");
+    const searchInput = document.getElementById("searchInput");
+
+    // 現在のフィルター条件
+    let currentStatus = "all";   // "all" / "active" / "done"
+    let currentKeyword = "";     // 検索キーワード（空なら絞り込まない）
+
+    // タスクが現在のフィルター条件に合うかどうか
+    function matchesFilter(task) {
+      if (currentStatus === "active" && task.done) {
+        return false;
+      }
+      if (currentStatus === "done" && !task.done) {
+        return false;
+      }
+      // 大文字・小文字を区別せず、タスク名にキーワードが含まれるか調べる
+      if (currentKeyword !== "" &&
+          !task.text.toLowerCase().includes(currentKeyword.toLowerCase())) {
+        return false;
+      }
+      return true;
+    }
+
+    // 配列の内容をもとに画面を描き直す
+    function render() {
+      taskList.innerHTML = "";
+
+      // 完了件数／総件数を表示する
+      const doneCount = tasks.filter(function (task) {
+        return task.done;
+      }).length;
+      counter.textContent = "[" + doneCount + "／" + tasks.length + "件完了]";
+
+      if (tasks.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "タスクはありません";
+        taskList.appendChild(empty);
+        return;
+      }
+
+      // フィルター条件に合うタスクだけを表示する
+      // （元の配列の index を保持して、完了切替・削除に使う）
+      let shownCount = 0;
+      tasks.forEach(function (task, index) {
+        if (!matchesFilter(task)) {
+          return;
+        }
+        shownCount++;
+
+        const li = document.createElement("li");
+        li.classList.add("priority-" + task.priority);
+        if (task.done) {
+          li.classList.add("done");
+        }
+
+        // 優先度ラベル
+        const priorityLabel = document.createElement("span");
+        priorityLabel.className = "priority-label";
+        priorityLabel.textContent = "優先度: " + PRIORITY_LABELS[task.priority];
+
+        // タスク名（クリックで完了／未完了を切り替え）
+        const span = document.createElement("span");
+        span.className = "text";
+        span.textContent = task.text;
+        span.addEventListener("click", function () {
+          tasks[index].done = !tasks[index].done;
+          render();
+        });
+
+        // 削除ボタン
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete-btn";
+        deleteBtn.textContent = "削除";
+        deleteBtn.addEventListener("click", function () {
+          tasks.splice(index, 1);
+          render();
+        });
+
+        li.appendChild(priorityLabel);
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
+      });
+
+      if (shownCount === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "条件に合うタスクはありません";
+        taskList.appendChild(empty);
+      }
+    }
+
+    // タスクを追加する
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text === "") {
+        return;
+      }
+      // 想定外の値が来たら「中」として扱う
+      let priority = prioritySelect.value;
+      if (!PRIORITY_LABELS.hasOwnProperty(priority)) {
+        priority = "medium";
+      }
+      tasks.push({ text: text, done: false, priority: priority });
+      taskInput.value = "";
+      taskInput.focus();
+      render();
+    }
+
+    addBtn.addEventListener("click", addTask);
+
+    // 状態フィルター（すべて／未完了／完了）の切り替え
+    statusFilters.addEventListener("click", function (e) {
+      const button = e.target.closest("button[data-status]");
+      if (!button) {
+        return;
+      }
+      currentStatus = button.dataset.status;
+      statusFilters.querySelectorAll("button").forEach(function (b) {
+        b.classList.toggle("active", b === button);
+      });
+      render();
+    });
+
+    // キーワード検索（入力するたびに絞り込む）
+    searchInput.addEventListener("input", function () {
+      currentKeyword = searchInput.value.trim();
+      render();
+    });
+
+    // Enterキーでも追加できるようにする（日本語変換中は除く）
+    taskInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.isComposing) {
+        addTask();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

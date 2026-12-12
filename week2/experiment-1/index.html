@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>スライドショー</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 16px;
+      background: #f2f4f7;
+      font-family: "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      color: #333;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: 24px;
+    }
+
+    /* 画像の表示エリア（600x300 = 2:1） */
+    .slide-image {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      border-radius: 8px;
+      background: #ddd;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .controls button {
+      padding: 8px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #4a90e2;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .controls button:hover {
+      background: #357abd;
+    }
+
+    .counter {
+      font-size: 14px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>スライドショー</h1>
+
+    <img class="slide-image" id="slideImage" src="" alt="">
+
+    <div class="controls">
+      <button id="prevButton">‹ 前へ</button>
+      <span class="counter" id="counter"></span>
+      <button id="nextButton">次へ ›</button>
+    </div>
+  </div>
+
+  <script>
+    // 表示する画像の一覧（ここを書き換えれば画像を変えられる）
+    // text= を付けて、どの画像が表示されているか分かるようにしている
+    const images = [
+      "https://placehold.jp/600x300.png?text=Slide%201",
+      "https://placehold.jp/600x300.png?text=Slide%202",
+      "https://placehold.jp/600x300.png?text=Slide%203",
+      "https://placehold.jp/600x300.png?text=Slide%204",
+      "https://placehold.jp/600x300.png?text=Slide%205",
+    ];
+
+    const imageEl = document.getElementById("slideImage");
+    const counterEl = document.getElementById("counter");
+
+    let currentIndex = 0;
+
+    // 指定した番号の画像を表示（端まで行ったら反対側へループ）
+    function show(index) {
+      currentIndex = (index + images.length) % images.length;
+      imageEl.src = images[currentIndex];
+      imageEl.alt = `スライド ${currentIndex + 1}`;
+      counterEl.textContent = `${currentIndex + 1} / ${images.length}`;
+    }
+
+    document.getElementById("prevButton").addEventListener("click", () => {
+      show(currentIndex - 1);
+    });
+
+    document.getElementById("nextButton").addEventListener("click", () => {
+      show(currentIndex + 1);
+    });
+
+    // 初期表示
+    show(0);
+  </script>
+</body>
+</html>
