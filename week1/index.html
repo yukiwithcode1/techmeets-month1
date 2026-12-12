@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToDoリスト</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 16px;
+      background: #f2f4f7;
+      font-family: "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      color: #333;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .input-area input:focus {
+      border-color: #4a90e2;
+    }
+
+    .input-area button {
+      padding: 10px 16px;
+      font-size: 16px;
+      color: #fff;
+      background: #4a90e2;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .input-area button:hover {
+      background: #357abd;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: #fafafa;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    li .text {
+      flex: 1;
+      cursor: pointer;
+      word-break: break-all;
+    }
+
+    li.done .text {
+      text-decoration: line-through;
+      color: #aaa;
+    }
+
+    li .delete-btn {
+      margin-left: 12px;
+      padding: 6px 10px;
+      font-size: 14px;
+      color: #fff;
+      background: #e74c3c;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    li .delete-btn:hover {
+      background: #c0392b;
+    }
+
+    .empty {
+      text-align: center;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ToDoリスト</h1>
+
+    <div class="input-area">
+      <input type="text" id="taskInput" placeholder="タスクを入力">
+      <button id="addBtn">追加</button>
+    </div>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    // タスクを配列で管理する
+    // 例: { text: "買い物", done: false }
+    const tasks = [];
+
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+
+    // 配列の内容をもとに画面を描き直す
+    function render() {
+      taskList.innerHTML = "";
+
+      if (tasks.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "タスクはありません";
+        taskList.appendChild(empty);
+        return;
+      }
+
+      tasks.forEach(function (task, index) {
+        const li = document.createElement("li");
+        if (task.done) {
+          li.classList.add("done");
+        }
+
+        // タスク名（クリックで完了／未完了を切り替え）
+        const span = document.createElement("span");
+        span.className = "text";
+        span.textContent = task.text;
+        span.addEventListener("click", function () {
+          tasks[index].done = !tasks[index].done;
+          render();
+        });
+
+        // 削除ボタン
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete-btn";
+        deleteBtn.textContent = "削除";
+        deleteBtn.addEventListener("click", function () {
+          tasks.splice(index, 1);
+          render();
+        });
+
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
+      });
+    }
+
+    // タスクを追加する
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text === "") {
+        return;
+      }
+      tasks.push({ text: text, done: false });
+      taskInput.value = "";
+      taskInput.focus();
+      render();
+    }
+
+    addBtn.addEventListener("click", addTask);
+
+    // Enterキーでも追加できるようにする（日本語変換中は除く）
+    taskInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.isComposing) {
+        addTask();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
