@@ -257,6 +257,9 @@
     // 例: { text: "買い物", done: false, priority: "medium" }
     const tasks = [];
 
+    // Local Storage に保存するときのキー
+    const STORAGE_KEY = "todo-tasks";
+
     // 優先度の値と表示名の対応
     const PRIORITY_LABELS = {
       high: "高",
@@ -275,6 +278,36 @@
     // 現在のフィルター条件
     let currentStatus = "all";   // "all" / "active" / "done"
     let currentKeyword = "";     // 検索キーワード（空なら絞り込まない）
+
+    // タスクの配列を Local Storage に保存する
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      } catch (e) {
+        // 容量オーバーやプライベートモードなどで保存できない場合は何もしない
+      }
+    }
+
+    // Local Storage からタスクを読み込んで配列に入れる
+    function loadTasks() {
+      let saved;
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      } catch (e) {
+        return; // 壊れたデータなどは無視する
+      }
+      if (!Array.isArray(saved)) {
+        return;
+      }
+      saved.forEach(function (item) {
+        // 形式が正しいものだけを取り込む
+        if (!item || typeof item.text !== "string") {
+          return;
+        }
+        const priority = PRIORITY_LABELS.hasOwnProperty(item.priority) ? item.priority : "medium";
+        tasks.push({ text: item.text, done: item.done === true, priority: priority });
+      });
+    }
 
     // タスクが現在のフィルター条件に合うかどうか
     function matchesFilter(task) {
@@ -336,6 +369,7 @@
         span.textContent = task.text;
         span.addEventListener("click", function () {
           tasks[index].done = !tasks[index].done;
+          saveTasks();
           render();
         });
 
@@ -345,6 +379,7 @@
         deleteBtn.textContent = "削除";
         deleteBtn.addEventListener("click", function () {
           tasks.splice(index, 1);
+          saveTasks();
           render();
         });
 
@@ -374,6 +409,7 @@
         priority = "medium";
       }
       tasks.push({ text: text, done: false, priority: priority });
+      saveTasks();
       taskInput.value = "";
       taskInput.focus();
       render();
@@ -407,6 +443,8 @@
       }
     });
 
+    // ページを開いたときに保存済みのタスクを読み込む
+    loadTasks();
     render();
   </script>
 </body>
