@@ -160,6 +160,16 @@
       white-space: nowrap;
     }
 
+    /* 期限切れ（締め切り日が今日より前で未完了）のタスク */
+    li.overdue {
+      background: #fdecea;
+    }
+
+    li.overdue .deadline {
+      color: #e74c3c;
+      font-weight: bold;
+    }
+
     li.done .text {
       text-decoration: line-through;
       color: #aaa;
@@ -305,6 +315,21 @@
       return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
     }
 
+    // 今日の日付を "YYYY-MM-DD" 形式で返す（端末のローカル時刻で判定する）
+    function getTodayString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + d;
+    }
+
+    // 期限切れかどうか（締め切りがあり、今日より前で、まだ完了していない）
+    // "YYYY-MM-DD" 形式どうしは文字列の大小比較で日付の前後を判定できる
+    function isOverdue(task, today) {
+      return !task.done && task.deadline !== "" && task.deadline < today;
+    }
+
     // タスクの配列を Local Storage に保存する
     function saveTasks() {
       try {
@@ -374,6 +399,7 @@
       // フィルター条件に合うタスクだけを表示する
       // （元の配列の index を保持して、完了切替・削除に使う）
       let shownCount = 0;
+      const today = getTodayString();
       tasks.forEach(function (task, index) {
         if (!matchesFilter(task)) {
           return;
@@ -384,6 +410,9 @@
         li.classList.add("priority-" + task.priority);
         if (task.done) {
           li.classList.add("done");
+        }
+        if (isOverdue(task, today)) {
+          li.classList.add("overdue");
         }
 
         // 優先度ラベル
