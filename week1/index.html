@@ -108,6 +108,13 @@
       background: #c0392b;
     }
 
+    .counter {
+      margin: 0 0 12px;
+      text-align: right;
+      font-size: 14px;
+      color: #666;
+    }
+
     .empty {
       text-align: center;
       color: #999;
@@ -123,6 +130,8 @@
       <button id="addBtn">追加</button>
     </div>
 
+    <p id="counter" class="counter"></p>
+
     <ul id="taskList"></ul>
   </div>
 
@@ -134,10 +143,17 @@
     const taskInput = document.getElementById("taskInput");
     const addBtn = document.getElementById("addBtn");
     const taskList = document.getElementById("taskList");
+    const counter = document.getElementById("counter");
 
     // 配列の内容をもとに画面を描き直す
     function render() {
       taskList.innerHTML = "";
+
+      // 完了件数／総件数を表示する
+      const doneCount = tasks.filter(function (task) {
+        return task.done;
+      }).length;
+      counter.textContent = "[" + doneCount + "／" + tasks.length + "件完了]";
 
       if (tasks.length === 0) {
         const empty = document.createElement("p");
