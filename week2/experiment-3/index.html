@@ -34,6 +34,7 @@
 
     .input-area {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 20px;
     }
@@ -45,6 +46,15 @@
       border: 1px solid #ccc;
       border-radius: 8px;
       outline: none;
+    }
+
+    .input-area #taskInput {
+      min-width: 100%;
+    }
+
+    /* 締め切り日の入力欄は文字の幅だけにする */
+    .input-area input[type="date"] {
+      flex: 0 0 auto;
     }
 
     .input-area input:focus {
@@ -143,6 +153,13 @@
       word-break: break-all;
     }
 
+    li .deadline {
+      margin-left: 10px;
+      font-size: 12px;
+      color: #666;
+      white-space: nowrap;
+    }
+
     li.done .text {
       text-decoration: line-through;
       color: #aaa;
@@ -229,6 +246,8 @@
 
     <div class="input-area">
       <input type="text" id="taskInput" placeholder="タスクを入力">
+      <label for="deadlineInput" class="priority-select-label">締め切り</label>
+      <input type="date" id="deadlineInput">
       <label for="prioritySelect" class="priority-select-label">優先度</label>
       <select id="prioritySelect">
         <option value="high">高</option>
@@ -254,7 +273,8 @@
 
   <script>
     // タスクを配列で管理する
-    // 例: { text: "買い物", done: false, priority: "medium" }
+    // 例: { text: "買い物", done: false, priority: "medium", deadline: "2026-12-31" }
+    // deadline は "YYYY-MM-DD" 形式。未設定なら空文字 ""
     const tasks = [];
 
     // Local Storage に保存するときのキー
@@ -269,6 +289,7 @@
 
     const taskInput = document.getElementById("taskInput");
     const prioritySelect = document.getElementById("prioritySelect");
+    const deadlineInput = document.getElementById("deadlineInput");
     const addBtn = document.getElementById("addBtn");
     const taskList = document.getElementById("taskList");
     const counter = document.getElementById("counter");
@@ -278,6 +299,11 @@
     // 現在のフィルター条件
     let currentStatus = "all";   // "all" / "active" / "done"
     let currentKeyword = "";     // 検索キーワード（空なら絞り込まない）
+
+    // 締め切り日として正しい形式（YYYY-MM-DD）かどうか
+    function isValidDeadline(value) {
+      return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+    }
 
     // タスクの配列を Local Storage に保存する
     function saveTasks() {
@@ -305,7 +331,9 @@
           return;
         }
         const priority = PRIORITY_LABELS.hasOwnProperty(item.priority) ? item.priority : "medium";
-        tasks.push({ text: item.text, done: item.done === true, priority: priority });
+        // 締め切り日がない・形式が違う古いデータは「未設定」として扱う
+        const deadline = isValidDeadline(item.deadline) ? item.deadline : "";
+        tasks.push({ text: item.text, done: item.done === true, priority: priority, deadline: deadline });
       });
     }
 
@@ -373,6 +401,14 @@
           render();
         });
 
+        // 締め切り日（設定されている場合だけ表示する）
+        let deadlineLabel = null;
+        if (task.deadline) {
+          deadlineLabel = document.createElement("span");
+          deadlineLabel.className = "deadline";
+          deadlineLabel.textContent = "締切: " + task.deadline.replace(/-/g, "/");
+        }
+
         // 削除ボタン
         const deleteBtn = document.createElement("button");
         deleteBtn.className = "delete-btn";
@@ -385,6 +421,9 @@
 
         li.appendChild(priorityLabel);
         li.appendChild(span);
+        if (deadlineLabel) {
+          li.appendChild(deadlineLabel);
+        }
         li.appendChild(deleteBtn);
         taskList.appendChild(li);
       });
@@ -408,9 +447,12 @@
       if (!PRIORITY_LABELS.hasOwnProperty(priority)) {
         priority = "medium";
       }
-      tasks.push({ text: text, done: false, priority: priority });
+      // 締め切り日は任意。正しい形式でなければ「未設定」にする
+      const deadline = isValidDeadline(deadlineInput.value) ? deadlineInput.value : "";
+      tasks.push({ text: text, done: false, priority: priority, deadline: deadline });
       saveTasks();
       taskInput.value = "";
+      deadlineInput.value = "";
       taskInput.focus();
       render();
     }
