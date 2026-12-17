@@ -25,7 +25,7 @@ $result = $conn->query('SELECT id, title, author, created_at FROM posts ORDER BY
         <?php while ($row = $result->fetch_assoc()): ?>
         <tr>
             <td><?= htmlspecialchars($row['id']) ?></td>
-            <td><?= htmlspecialchars($row['title']) ?></td>
+            <td><a href="show.php?id=<?= htmlspecialchars($row['id']) ?>"><?= htmlspecialchars($row['title']) ?></a></td>
             <td><?= htmlspecialchars($row['author']) ?></td>
             <td><?= htmlspecialchars($row['created_at']) ?></td>
             <td>
